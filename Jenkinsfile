@@ -51,8 +51,8 @@ pipeline {
                     sh 'echo "$DH_TOKEN" | docker login -u "$DH_USER" --password-stdin'
                 }
                 // retry : la liaison montante est lente/instable, un envoi de couche peut échouer
-                retry(3) { sh "docker push ${IMAGE}:${TAG}" }
-                retry(3) { sh "docker push ${IMAGE}:latest" }
+                retry(10) { sh "docker push ${IMAGE}:${TAG}" }
+                retry(10) { sh "docker push ${IMAGE}:latest" }
             }
         }
     }
