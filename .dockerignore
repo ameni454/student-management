@@ -1,0 +1,4 @@
+# Tout exclure du contexte de build...
+*
+# ...sauf le jar produit par Maven (seul fichier copié par le Dockerfile)
+!target/student-management-0.0.1-SNAPSHOT.jar
