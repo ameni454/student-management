@@ -50,8 +50,9 @@ pipeline {
                     // apostrophes : la variable secrète est développée par le shell, pas par Groovy
                     sh 'echo "$DH_TOKEN" | docker login -u "$DH_USER" --password-stdin'
                 }
-                sh "docker push ${IMAGE}:${TAG}"
-                sh "docker push ${IMAGE}:latest"
+                // retry : la liaison montante est lente/instable, un envoi de couche peut échouer
+                retry(3) { sh "docker push ${IMAGE}:${TAG}" }
+                retry(3) { sh "docker push ${IMAGE}:latest" }
             }
         }
     }
