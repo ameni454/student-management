@@ -10,6 +10,11 @@ pipeline {
         pollSCM('H/5 * * * *')
     }
 
+    environment {
+        IMAGE = 'amenibensoussia/student-management'
+        TAG   = "${BUILD_NUMBER}"
+    }
+
     stages {
         stage('Commit') {
             steps {
@@ -32,12 +37,32 @@ pipeline {
                 }
             }
         }
+        stage('Docker Build') {
+            steps {
+                sh "docker build -t ${IMAGE}:${TAG} -t ${IMAGE}:latest ."
+            }
+        }
+        stage('Docker Push') {
+            steps {
+                withCredentials([usernamePassword(credentialsId: 'dockerhub-credentials',
+                                                  usernameVariable: 'DH_USER',
+                                                  passwordVariable: 'DH_TOKEN')]) {
+                    // apostrophes : la variable secrète est développée par le shell, pas par Groovy
+                    sh 'echo "$DH_TOKEN" | docker login -u "$DH_USER" --password-stdin'
+                }
+                sh "docker push ${IMAGE}:${TAG}"
+                sh "docker push ${IMAGE}:latest"
+            }
+        }
     }
 
     post {
+        always {
+            sh 'docker logout || true'
+        }
         success {
             archiveArtifacts artifacts: 'target/*.jar', fingerprint: true
-            echo 'Succès : le jar a été construit, testé et archivé.'
+            echo "Succès : image ${IMAGE}:${TAG} publiée sur Docker Hub."
         }
         failure {
             echo 'Échec : consulter la Console Output du stage en rouge.'
